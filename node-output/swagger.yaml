@@ -1,0 +1,1635 @@
+{
+  "openapi" : "3.0.0",
+  "info" : {
+    "title" : "Lungmap Ingest API",
+    "description" : "Lungmap Ingest API",
+    "contact" : {
+      "email" : "eric.bardes@cchmc.org"
+    },
+    "license" : {
+      "name" : "Apache 2.0",
+      "url" : "http://www.apache.org/licenses/LICENSE-2.0.html"
+    },
+    "version" : "1.0.4"
+  },
+  "servers" : [ {
+    "url" : "https://virtserver.swaggerhub.com/ebardes/LungmapAPI/1.0.0",
+    "description" : "SwaggerHub API Auto Mocking"
+  }, {
+    "url" : "https://ingest.lungmap.net/",
+    "description" : "Production Web Server"
+  } ],
+  "tags" : [ {
+    "name" : "users",
+    "description" : "Operations that support AJAX calls from the web pages of signed in users.\nThese calls look for trusted HTTP headers set by the Apache server to\nidentify who the user is.\n"
+  }, {
+    "name" : "internal",
+    "description" : "Operations unavailble to outside users and intended for services running on EC2.\nThe Apache server does not proxy these API points\n"
+  } ],
+  "paths" : {
+    "/user" : {
+      "get" : {
+        "tags" : [ "users" ],
+        "summary" : "information about the current logged-in user",
+        "description" : "By passing in the appropriate options, you can search for\navailable inventory in the system\n",
+        "responses" : {
+          "200" : {
+            "description" : "User Information",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "302" : {
+            "description" : "Redirect to login provider if user session is not found"
+          }
+        }
+      }
+    },
+    "/users/{uuid}" : {
+      "get" : {
+        "tags" : [ "users" ],
+        "summary" : "Get a list of users with access to a project",
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "path",
+          "description" : "The UUID of the project",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "An array of user objects",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserPermissionArray"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/{uuid}" : {
+      "get" : {
+        "tags" : [ "users" ],
+        "summary" : "returns a form wrapper of a form object",
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "path",
+          "description" : "The UUID of the form object",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Form Data",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FormWrapper"
+                }
+              }
+            }
+          },
+          "302" : {
+            "description" : "Redirect to login provider if user session is not found"
+          },
+          "404" : {
+            "description" : "The form item does not exist or the user lacks authority to see it"
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "users" ],
+        "summary" : "saves the form information back to the storge",
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "path",
+          "description" : "The UUID of the form object",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FormWrapper"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Form Data",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FormWrapper"
+                }
+              }
+            }
+          },
+          "302" : {
+            "description" : "Redirect to login provider if user session is not found"
+          },
+          "403" : {
+            "description" : "User lacks authority to update the information"
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "users" ],
+        "summary" : "deletes the form information",
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "path",
+          "description" : "The UUID of the form object",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Form Data",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FormWrapper"
+                }
+              }
+            }
+          },
+          "302" : {
+            "description" : "Redirect to login provider if user session is not found"
+          },
+          "403" : {
+            "description" : "User lacks authority to update the information"
+          }
+        }
+      }
+    },
+    "/data_list" : {
+      "put" : {
+        "tags" : [ "users" ],
+        "summary" : "return a map of multiple form wrapper objects indexed by uuid",
+        "requestBody" : {
+          "description" : "An array of UUIDs",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StringArray"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "An object of multiple objects",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FormMap"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/files/{uuid}" : {
+      "get" : {
+        "tags" : [ "users" ],
+        "summary" : "returns a list of files for a given project",
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "path",
+          "description" : "The UUID of the project",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "An array of file objects",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FileArray"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/projects" : {
+      "get" : {
+        "tags" : [ "users" ],
+        "summary" : "Retrieve an array of submission forms available to the user",
+        "responses" : {
+          "200" : {
+            "description" : "A list of submissions",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FormArray"
+                }
+              }
+            }
+          },
+          "302" : {
+            "description" : "Redirect to login provider if user session is not found"
+          }
+        }
+      }
+    },
+    "/project" : {
+      "put" : {
+        "tags" : [ "users" ],
+        "summary" : "Creates a new submission",
+        "responses" : {
+          "200" : {
+            "description" : "A new, empty project form object",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FormWrapper"
+                }
+              }
+            }
+          },
+          "302" : {
+            "description" : "Redirect to login provider if user session is not found"
+          }
+        }
+      }
+    },
+    "/close/{uuid}" : {
+      "put" : {
+        "tags" : [ "users" ],
+        "summary" : "Mark a submission as closed",
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "path",
+          "description" : "The UUID of the form object",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Succesful close of the submission",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CloseStatus"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Either the form does not exist or the user doesn't not have permissions to the form",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CloseStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/graph/{uuid}" : {
+      "get" : {
+        "tags" : [ "users" ],
+        "summary" : "Returns a graph of the project objects",
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "path",
+          "description" : "The UUID of the project object",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The graph of the project"
+          }
+        }
+      }
+    },
+    "/awscli" : {
+      "post" : {
+        "tags" : [ "users" ],
+        "summary" : "Display authorization and path information to the user for use in command line operations",
+        "requestBody" : {
+          "content" : {
+            "application/x-www-form-urlencoded" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AWSCLIAuth"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "A web page skeleton that bootstraps a VueJS Page."
+          }
+        }
+      }
+    },
+    "/spreadsheetdata/{uuid}/{module}" : {
+      "get" : {
+        "tags" : [ "users" ],
+        "summary" : "Fetches data for a given model and project uuid",
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "path",
+          "description" : "The UUID passed to the fetch module, typically a project UUID.",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "1bdcecde-16be-4208-88f4-78cd2133d11d"
+        }, {
+          "name" : "module",
+          "in" : "path",
+          "description" : "The name of the module that describes which data to return",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "genomic"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "JSON data compatible with JSpreadsheet",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SpreadSheetData"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/spreadsheetlookups/{uuid}/{module}/{field}" : {
+      "get" : {
+        "tags" : [ "users" ],
+        "summary" : "Primarily used to populate drop-down lists with project specific values\n",
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "path",
+          "description" : "The UUID passed to the fetch module, typically a project UUID.",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "1bdcecde-16be-4208-88f4-78cd2133d11d"
+        }, {
+          "name" : "module",
+          "in" : "path",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "field",
+          "in" : "path",
+          "description" : "The name of a field",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "global",
+          "in" : "query",
+          "description" : "should global forms be considered?",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "boolean"
+          },
+          "example" : true
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Valid responses",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LookupArray"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error"
+          }
+        }
+      }
+    },
+    "/spreadsheetquery/{uuid}" : {
+      "get" : {
+        "tags" : [ "users" ],
+        "description" : "Fetch an object of objects keyed by object uuid",
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "path",
+          "description" : "The UUID passed to the fetch module, typically a project UUID.",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "1bdcecde-16be-4208-88f4-78cd2133d11d"
+        }, {
+          "name" : "schema",
+          "in" : "query",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Valid responses",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "users" ],
+        "summary" : "Save data back to the database",
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "path",
+          "description" : "The UUID of the project",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SpreadsheetQueryUpdate"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Data saved"
+          }
+        }
+      }
+    },
+    "/link/{uuid}" : {
+      "get" : {
+        "tags" : [ "users" ],
+        "summary" : "Fetch a specific link",
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "path",
+          "description" : "The  UUID passed to the fetch module, typically a process UUID.",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "1bdcecde-16be-4208-88f4-78cd2133d11d"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "A specific process item",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Process"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "users" ],
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "path",
+          "description" : "The UUID passed to the fetch module, typically a project UUID.",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "1bdcecde-16be-4208-88f4-78cd2133d11d"
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Process"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The saved object with updated uuids",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Process"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "users" ],
+        "summary" : "Delete a specific link",
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "path",
+          "description" : "The  UUID passed to the fetch module, typically a process UUID.",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "1bdcecde-16be-4208-88f4-78cd2133d11d"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "A message"
+          }
+        }
+      }
+    },
+    "/links/{uuid}" : {
+      "get" : {
+        "tags" : [ "users" ],
+        "summary" : "returns a list of all processes in the system.",
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "path",
+          "description" : "The UUID passed to the fetch module, typically a project UUID.",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "1bdcecde-16be-4208-88f4-78cd2133d11d"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "An array of processes",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProcessArray"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "users" ],
+        "summary" : "Saves data for a given set of links and project uuid",
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "path",
+          "description" : "The UUID passed to the fetch module, typically a project UUID.",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "1bdcecde-16be-4208-88f4-78cd2133d11d"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Data were successfully updated"
+          },
+          "500" : {
+            "description" : "Error"
+          }
+        }
+      }
+    },
+    "/links2/{uuid}" : {
+      "get" : {
+        "tags" : [ "users" ],
+        "summary" : "returns a list of all processes in the system.",
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "path",
+          "description" : "The UUID passed to the fetch module, typically a project UUID.",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "1bdcecde-16be-4208-88f4-78cd2133d11d"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "An array of processes",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProcessArray"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/schema/{schema}" : {
+      "get" : {
+        "tags" : [ "users" ],
+        "parameters" : [ {
+          "name" : "schema",
+          "in" : "path",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Activity showing changes given the parameters",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/schema/{uuid}" : {
+      "get" : {
+        "tags" : [ "users" ],
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "path",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Activity showing changes given the parameters",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/activity" : {
+      "get" : {
+        "tags" : [ "users" ],
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "query",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "start",
+          "in" : "query",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/timestamp"
+          }
+        }, {
+          "name" : "end",
+          "in" : "query",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/timestamp"
+          }
+        }, {
+          "name" : "days",
+          "in" : "query",
+          "description" : "If specied, the start date will be assigned that many days before the current time.",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Activity showing changes given the parameters",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Activity"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/attr" : {
+      "put" : {
+        "tags" : [ "users" ],
+        "description" : "Bulk insert, update or delete form attributes. Omitting the data field in the FormAttribute indicates a delete.",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateFormAttributeArray"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Update status",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/attr/{uuid}" : {
+      "get" : {
+        "tags" : [ "users" ],
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "path",
+          "description" : "A project UUID or node UUID. If a project UUID is passed, attributes for all nodes of the project are returned. Otherwise, just the node attributes are returned.",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "code",
+          "in" : "query",
+          "description" : "An option attribute code",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Attribute information about a node or project",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FormAttributeArray"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/attr/{uuid}/{code}" : {
+      "get" : {
+        "tags" : [ "users" ],
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "path",
+          "description" : "A node UUID.",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "code",
+          "in" : "path",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Attribute information about a node or project. Value returned is only the data portion.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FormAttribute"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "users" ],
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "path",
+          "description" : "A node UUID.",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "code",
+          "in" : "path",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "description" : "The data portion of the attribute.",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Attribute information about a node or project. Value returned is only the data portion.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FormAttribute"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "users" ],
+        "parameters" : [ {
+          "name" : "uuid",
+          "in" : "path",
+          "description" : "A node UUID.",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "code",
+          "in" : "path",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Attribute information about a node or project",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/protodup/{target_project_uuid}/{source_protocol_uuid}" : {
+      "put" : {
+        "tags" : [ "users" ],
+        "parameters" : [ {
+          "name" : "target_project_uuid",
+          "in" : "path",
+          "description" : "The target project the new protocol will be in.",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "source_protocol_uuid",
+          "in" : "path",
+          "description" : "The uuid of an existing protocol. It may be in a different project than the target project.",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The new protocol object",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FormWrapper"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Either the source protocol does not exist or the target project does not exist or the user lacks permissions to fetch the source protocol."
+          },
+          "403" : {
+            "description" : "The user lacks permission to the target project."
+          }
+        }
+      }
+    },
+    "/unhashed" : {
+      "get" : {
+        "tags" : [ "internal" ],
+        "summary" : "Returns a list of files that have not had their hashes calculated",
+        "responses" : {
+          "200" : {
+            "description" : "A new, empty project form object",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FileArray"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/updatehash" : {
+      "put" : {
+        "tags" : [ "internal" ],
+        "summary" : "Update the hash information for a file",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/File"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The File Object",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/File"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "User" : {
+        "required" : [ "id" ],
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "example" : "user@lungmap.net"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The proper name of the user"
+          },
+          "institution" : {
+            "type" : "string",
+            "description" : "Name of the institution or lab affiliation with the user"
+          },
+          "mail" : {
+            "type" : "string",
+            "description" : "The email address of the logged in user"
+          },
+          "region" : {
+            "type" : "string",
+            "description" : "AWS Region the user normally interacts with"
+          },
+          "bucket" : {
+            "type" : "string",
+            "description" : "AWS Bucket that the user normally uploads to"
+          },
+          "path" : {
+            "type" : "string",
+            "description" : "AWS Path the user normally uploads to"
+          },
+          "rolearn" : {
+            "type" : "string",
+            "description" : "AWS User Role. Only available for CLI credential screens"
+          },
+          "logout" : {
+            "type" : "string",
+            "description" : "A logout path for presention on the webpage"
+          }
+        }
+      },
+      "FormWrapper" : {
+        "required" : [ "data", "project-uuid", "schema", "uuid" ],
+        "type" : "object",
+        "properties" : {
+          "uuid" : {
+            "type" : "string",
+            "example" : "1bdcecde-16be-4208-88f4-78cd2133d11d"
+          },
+          "project-uuid" : {
+            "type" : "string",
+            "example" : "1bdcecde-16be-4208-88f4-78cd2133d11d"
+          },
+          "name" : {
+            "type" : "string",
+            "example" : "My Submission"
+          },
+          "readonly" : {
+            "type" : "boolean",
+            "description" : "Is the form readonly for the user"
+          },
+          "valid" : {
+            "type" : "boolean",
+            "description" : "Does the form pass validation"
+          },
+          "schema" : {
+            "type" : "string",
+            "description" : "Which schema validates the data and shapes the input form"
+          },
+          "s3target" : {
+            "type" : "string",
+            "description" : "The S3 URL where data get uploaded"
+          },
+          "awsupload" : {
+            "type" : "string",
+            "description" : "Contains a URL that the user can click on to jump the upload folder in Amazons S3 Mangement Console"
+          },
+          "cliupload" : {
+            "type" : "string",
+            "description" : "Contains a URL that the user can click on to jump to a page with copy/paste friendly upload credentials and upload commands"
+          },
+          "data" : {
+            "type" : "object",
+            "description" : "Form data that is specific to each form type"
+          },
+          "research_center" : {
+            "type" : "string"
+          },
+          "attributes" : {
+            "$ref" : "#/components/schemas/FormAttributeArray"
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "filesummary" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/FileSummary"
+            },
+            "description" : "Used on the submission summary page. An object keyed on file types with count, size and most recent information",
+            "example" : {
+              "JPEG" : {
+                "count" : 0,
+                "totalsize" : 500000,
+                "mostrecent" : ""
+              }
+            }
+          },
+          "file" : {
+            "$ref" : "#/components/schemas/File"
+          },
+          "user" : {
+            "$ref" : "#/components/schemas/User"
+          },
+          "created" : {
+            "$ref" : "#/components/schemas/timestamp"
+          },
+          "updated" : {
+            "$ref" : "#/components/schemas/timestamp"
+          },
+          "owner" : {
+            "$ref" : "#/components/schemas/User"
+          }
+        }
+      },
+      "FileSummary" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "type" : "integer"
+          },
+          "totalsize" : {
+            "type" : "integer"
+          },
+          "mostrecent" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Activity" : {
+        "type" : "object",
+        "properties" : {
+          "start" : {
+            "type" : "string"
+          },
+          "end" : {
+            "type" : "string"
+          },
+          "uuid" : {
+            "type" : "string"
+          },
+          "projects" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ActivityItem"
+            }
+          }
+        }
+      },
+      "ActivityItem" : {
+        "type" : "object",
+        "properties" : {
+          "uuid" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "activity" : {
+            "type" : "object"
+          }
+        }
+      },
+      "File" : {
+        "type" : "object",
+        "properties" : {
+          "uuid" : {
+            "type" : "string"
+          },
+          "s3path" : {
+            "type" : "string"
+          },
+          "s3bucket" : {
+            "type" : "string"
+          },
+          "added" : {
+            "$ref" : "#/components/schemas/timestamp"
+          },
+          "mimetype" : {
+            "type" : "string"
+          },
+          "owner" : {
+            "type" : "string",
+            "example" : "John Doe"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "hashes" : {
+            "$ref" : "#/components/schemas/HashInfo"
+          }
+        }
+      },
+      "HashInfo" : {
+        "type" : "object",
+        "properties" : {
+          "md5" : {
+            "type" : "string"
+          },
+          "sha1" : {
+            "type" : "string"
+          },
+          "sha256" : {
+            "type" : "string"
+          },
+          "crc32c" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Process" : {
+        "type" : "object",
+        "properties" : {
+          "projectuuid" : {
+            "type" : "string"
+          },
+          "processuuid" : {
+            "type" : "string"
+          },
+          "inputuuid" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ProcessNode"
+            }
+          },
+          "outputuuid" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ProcessNode"
+            }
+          },
+          "protocoluuid" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ProcessNode"
+            }
+          }
+        }
+      },
+      "ProcessNode" : {
+        "type" : "object",
+        "properties" : {
+          "uuid" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        }
+      },
+      "FormAttributeArray" : {
+        "type" : "array",
+        "items" : {
+          "$ref" : "#/components/schemas/FormAttribute"
+        }
+      },
+      "FormAttribute" : {
+        "type" : "object",
+        "properties" : {
+          "uuid" : {
+            "type" : "string",
+            "example" : "3CF5C1AA-F51B-4412-AAF5-196F918096F7"
+          },
+          "project_uuid" : {
+            "type" : "string",
+            "example" : "3CF5C1AA-F51B-4412-AAF5-196F918096F7"
+          },
+          "attr_code" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/FormAttribute_data"
+          }
+        }
+      },
+      "UpdateFormAttributeArray" : {
+        "type" : "array",
+        "items" : {
+          "$ref" : "#/components/schemas/UpdateFormAttribute"
+        }
+      },
+      "UpdateFormAttribute" : {
+        "type" : "object",
+        "properties" : {
+          "uuid" : {
+            "type" : "string",
+            "example" : "3CF5C1AA-F51B-4412-AAF5-196F918096F7"
+          },
+          "attr_code" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/FormAttribute_data"
+          }
+        }
+      },
+      "Form" : {
+        "type" : "object",
+        "properties" : {
+          "uuid" : {
+            "type" : "string",
+            "example" : "3CF5C1AA-F51B-4412-AAF5-196F918096F7"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "schema" : {
+            "type" : "string",
+            "example" : "project"
+          },
+          "project_uuid" : {
+            "type" : "string",
+            "example" : "3CF5C1AA-F51B-4412-AAF5-196F918096F7"
+          },
+          "created" : {
+            "$ref" : "#/components/schemas/timestamp"
+          },
+          "updated" : {
+            "$ref" : "#/components/schemas/timestamp"
+          },
+          "readonly" : {
+            "type" : "boolean"
+          },
+          "valid" : {
+            "type" : "boolean"
+          },
+          "owner" : {
+            "$ref" : "#/components/schemas/User"
+          }
+        }
+      },
+      "SpreadSheetData" : {
+        "required" : [ "rowdata" ],
+        "type" : "object",
+        "properties" : {
+          "module" : {
+            "type" : "string"
+          },
+          "rowdata" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object"
+            }
+          }
+        }
+      },
+      "LookupItem" : {
+        "required" : [ "id", "name" ],
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "definition" : {
+            "type" : "string"
+          },
+          "synonyms" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "CloseStatus" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string"
+          }
+        }
+      },
+      "AWSCLIAuth" : {
+        "type" : "object",
+        "properties" : {
+          "RelayState" : {
+            "type" : "string",
+            "description" : "The submission UUID"
+          },
+          "SAMLResponse" : {
+            "type" : "string",
+            "description" : "An encoded bytestream passed to the Amazon API call AssumeRoleFromSAML",
+            "format" : "bytes"
+          }
+        }
+      },
+      "UserPermission" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "example" : "user@lungmap.net"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The proper name of the user"
+          },
+          "institution" : {
+            "type" : "string",
+            "description" : "Name of the institution or lab affiliation with the user"
+          },
+          "mail" : {
+            "type" : "string",
+            "description" : "The email address of the logged in user"
+          },
+          "region" : {
+            "type" : "string",
+            "description" : "AWS Region the user normally interacts with"
+          },
+          "bucket" : {
+            "type" : "string",
+            "description" : "AWS Bucket that the user normally uploads to"
+          },
+          "path" : {
+            "type" : "string",
+            "description" : "AWS Path the user normally uploads to"
+          },
+          "rolearn" : {
+            "type" : "string",
+            "description" : "AWS User Role. Only available for CLI credential screens"
+          },
+          "readonly" : {
+            "type" : "boolean",
+            "description" : "Whether the user can edit the data"
+          }
+        }
+      },
+      "SpreadsheetQueryUpdate" : {
+        "type" : "object",
+        "properties" : {
+          "update" : {
+            "type" : "array",
+            "description" : "An object of changes to existing objects keyed by object ID",
+            "items" : {
+              "$ref" : "#/components/schemas/FormWrapper"
+            }
+          },
+          "insert" : {
+            "type" : "array",
+            "description" : "An array of new objects. Since they lack an UUID, this is an array",
+            "items" : {
+              "type" : "object"
+            }
+          },
+          "delete" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "StringArray" : {
+        "type" : "array",
+        "items" : {
+          "type" : "string"
+        }
+      },
+      "LookupArray" : {
+        "type" : "array",
+        "items" : {
+          "$ref" : "#/components/schemas/LookupItem"
+        }
+      },
+      "ProcessArray" : {
+        "type" : "array",
+        "items" : {
+          "$ref" : "#/components/schemas/Process"
+        }
+      },
+      "FileArray" : {
+        "type" : "array",
+        "items" : {
+          "$ref" : "#/components/schemas/File"
+        }
+      },
+      "FormArray" : {
+        "type" : "array",
+        "items" : {
+          "$ref" : "#/components/schemas/Form"
+        }
+      },
+      "FormMap" : {
+        "type" : "object",
+        "properties" : {
+          "3CF5C1AA-F51B-4412-AAF5-196F918096F7" : {
+            "$ref" : "#/components/schemas/Form"
+          }
+        }
+      },
+      "UserPermissionArray" : {
+        "type" : "array",
+        "items" : {
+          "$ref" : "#/components/schemas/UserPermission"
+        }
+      },
+      "timestamp" : {
+        "type" : "string",
+        "format" : "date-time",
+        "example" : "2000-01-01T00:00:00Z"
+      },
+      "FormAttribute_data" : {
+        "type" : "object",
+        "properties" : {
+          "user" : {
+            "type" : "string"
+          },
+          "defined" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "string"
+          }
+        }
+      }
+    }
+  }
+}
